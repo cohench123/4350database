@@ -41,7 +41,7 @@ def do(session, *lines):
 
 def test_set_get_and_last_write_wins(env):
     s = env[0]()
-    assert do(s, "SET a 1", "SET a 2", "GET a", "GET nope") == ["OK", "OK", "2", "(nil)"]
+    assert do(s, "SET a 1", "SET a 2", "GET a", "GET nope") == ["OK", "OK", "2", ""]
 
 
 def test_multiword_and_quoted_values(env):
@@ -52,7 +52,7 @@ def test_multiword_and_quoted_values(env):
 def test_del_exists_mset_mget(env):
     s = env[0]()
     out = do(s, "MSET a 1 b 2", "MGET a b c", "EXISTS a", "DEL a", "EXISTS a", "DEL a")
-    assert out == ["OK", "1", "2", "(nil)", "1", "1", "0", "0"]
+    assert out == ["OK", "1", "2", "", "1", "1", "0", "0"]
 
 
 def test_persistence_across_restart(env):
@@ -61,7 +61,7 @@ def test_persistence_across_restart(env):
     do(s, "SET a 1", "HSET h f v", "RPUSH l x", "RPUSH l y", "INCR n", "DEL a")
     s.close()
     s2 = open_session()
-    assert do(s2, "GET a", "HGET h f", "LRANGE l 0 -1", "GET n") == ["(nil)", "v", "x", "y", "1"]
+    assert do(s2, "GET a", "HGET h f", "LRANGE l 0 -1", "GET n") == ["", "v", "x", "y", "1"]
 
 
 def test_ttl_and_expiry(env):
@@ -71,7 +71,7 @@ def test_ttl_and_expiry(env):
     clock.now += 4
     assert do(s, "TTL a") == ["6"]
     clock.now += 7
-    assert do(s, "GET a", "TTL a", "EXISTS a") == ["(nil)", "-2", "0"]
+    assert do(s, "GET a", "TTL a", "EXISTS a") == ["", "-2", "0"]
     assert do(s, "EXPIRE a 5") == ["0"]
 
 
@@ -81,7 +81,7 @@ def test_expiry_survives_restart(env):
     do(s, "SET a 1", "EXPIRE a 10")
     s.close()
     clock.now += 20
-    assert do(open_session(), "GET a") == ["(nil)"]
+    assert do(open_session(), "GET a") == [""]
 
 
 def test_range(env):
@@ -94,7 +94,7 @@ def test_range(env):
 def test_hashes(env):
     s = env[0]()
     assert do(s, "HSET h a 1", "HSET h a 2", "HSET h b 3") == ["1", "0", "1"]
-    assert do(s, "HGET h a", "HGET h z", "HGETALL h") == ["2", "(nil)", "a", "2", "b", "3"]
+    assert do(s, "HGET h a", "HGET h z", "HGETALL h") == ["2", "", "a", "2", "b", "3"]
 
 
 def test_lists(env):
@@ -125,9 +125,9 @@ def test_flushdb(env):
     open_session, _ = env
     s = open_session()
     do(s, "SET a 1", "HSET h f v", "FLUSHDB")
-    assert do(s, "GET a", "EXISTS h") == ["(nil)", "0"]
+    assert do(s, "GET a", "EXISTS h") == ["", "0"]
     s.close()
-    assert do(open_session(), "GET a") == ["(nil)"]
+    assert do(open_session(), "GET a") == [""]
 
 
 def test_transaction_commit_persists(env):
@@ -143,9 +143,9 @@ def test_transaction_abort_rolls_back(env):
     s = open_session()
     do(s, "SET a 1", "HSET h f v", "RPUSH l x")
     do(s, "BEGIN", "SET a 2", "SET b 3", "DEL a", "HSET h f w", "RPUSH l y", "FLUSHDB", "ABORT")
-    assert do(s, "GET a", "GET b", "HGET h f", "LRANGE l 0 -1") == ["1", "(nil)", "v", "x"]
+    assert do(s, "GET a", "GET b", "HGET h f", "LRANGE l 0 -1") == ["1", "", "v", "x"]
     s.close()
-    assert do(open_session(), "GET a", "GET b") == ["1", "(nil)"]
+    assert do(open_session(), "GET a", "GET b") == ["1", ""]
 
 
 def test_uncommitted_transaction_not_persisted(env):
@@ -153,7 +153,7 @@ def test_uncommitted_transaction_not_persisted(env):
     s = open_session()
     do(s, "BEGIN", "SET a 1")
     s.close()  # like EXIT with an open transaction
-    assert do(open_session(), "GET a") == ["(nil)"]
+    assert do(open_session(), "GET a") == [""]
 
 
 def test_transaction_errors(env):
@@ -182,7 +182,7 @@ def test_torn_log_tail_is_tolerated(tmp_path):
     path = tmp_path / "data.db"
     path.write_text('["SET", "a", "1"]\n["SET", "b", "2')
     s = Session(str(path))
-    assert do(s, "GET a", "GET b") == ["1", "(nil)"]
+    assert do(s, "GET a", "GET b") == ["1", ""]
     do(s, "SET c 3")
     s.close()
     assert do(Session(str(path)), "GET c") == ["3"]
