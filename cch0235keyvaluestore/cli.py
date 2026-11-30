@@ -8,7 +8,7 @@ import time
 from .storage import AppendLog
 from .store import Store, StoreError
 
-NIL = "(nil)"
+NIL = ""
 
 
 # command -> (min args, max args or None for unlimited)
