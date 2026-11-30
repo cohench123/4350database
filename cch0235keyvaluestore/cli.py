@@ -5,10 +5,8 @@ import shlex
 import sys
 import time
 
-
 from .storage import AppendLog
 from .store import Store, StoreError
-
 
 NIL = "(nil)"
 
@@ -30,16 +28,12 @@ _MUTATING = {
 }  # fmt: skip
 
 
-
-
 def _tokenize(line):
     """Split a line into tokens, honouring "double quotes" for spaces."""
     try:
         return shlex.split(line)
     except ValueError:
         return line.split()
-
-
 
 
 def _to_int(text):
@@ -49,11 +43,8 @@ def _to_int(text):
         raise StoreError("value is not an integer") from None
 
 
-
-
 class Session:
     # One running database: a Store, its log, and any open transaction
-
 
     def __init__(self, path="data.db", clock=time.time):
         self._clock = clock
@@ -61,7 +52,6 @@ class Session:
         self.log = AppendLog(path)
         self._pending = None  # records awaiting COMMIT
         self._replay()
-
 
     def _replay(self):
         # Rebuild state by re-applying every logged record in order
@@ -71,14 +61,12 @@ class Session:
             except (StoreError, TypeError, ValueError, IndexError):
                 continue  # ignore records that cannot be applied
 
-
     def close(self):
         # Discard any open transaction and close the log
         if self._pending is not None:
             self.store.abort()
             self._pending = None
         self.log.close()
-
 
     def handle(self, line):
         # Run one command line. Returns (output_lines, should_exit)
@@ -97,7 +85,6 @@ class Session:
             return self._dispatch(cmd, args, line), False
         except StoreError as err:
             return ["ERROR " + str(err)], False
-
 
     def _dispatch(self, cmd, args, line):
         if cmd in _MUTATING:
@@ -125,7 +112,6 @@ class Session:
             return items or ["(empty)"]
         return self._transaction(cmd)
 
-
     def _transaction(self, cmd):
         if cmd == "BEGIN":
             if self._pending is not None:
@@ -143,7 +129,6 @@ class Session:
             self.store.abort()
             self._pending = None
         return ["OK"]
-
 
     def _mutate(self, cmd, args, line):
         if cmd == "SET" and len(args) > 2:
@@ -165,8 +150,6 @@ class Session:
         return [str(result)]
 
 
-
-
 def run(stream_in=None, stream_out=None, path="data.db"):
     # Read commands from stream_in until EXIT/EOF, writing replies to stream_out.
     stream_in = stream_in or sys.stdin
@@ -182,8 +165,3 @@ def run(stream_in=None, stream_out=None, path="data.db"):
                 break
     finally:
         session.close()
-
-
-
-
-

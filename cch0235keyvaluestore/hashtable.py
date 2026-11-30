@@ -5,6 +5,7 @@
 _INITIAL_CAPACITY = 16
 _MAX_LOAD = 0.75
 
+
 class _Node:
     __slots__ = ("key", "value", "next")
 
@@ -12,7 +13,6 @@ class _Node:
         self.key = key
         self.value = value
         self.next = nxt
-
 
 
 def _hash(key):
@@ -23,18 +23,13 @@ def _hash(key):
     return h
 
 
-
-
 class HashTable:
-
     def __init__(self):
         self._buckets = [None] * _INITIAL_CAPACITY
         self._size = 0
 
-
     def __len__(self):
         return self._size
-
 
     def _find(self, key):
         node = self._buckets[_hash(key) % len(self._buckets)]
@@ -79,7 +74,6 @@ class HashTable:
                 return True
             prev, node = node, node.next
         return False
-
 
     def _resize(self, capacity):
         old = self._buckets

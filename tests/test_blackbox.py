@@ -5,10 +5,7 @@ import os
 import subprocess
 import sys
 
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-
 
 
 def run_cli(workdir, commands):
@@ -24,14 +21,10 @@ def run_cli(workdir, commands):
     return proc.stdout.split("\n")[:-1]
 
 
-
-
 def test_persists_between_processes(tmp_path):
     assert run_cli(tmp_path, ["SET k v", "GET k", "EXIT"]) == ["OK", "v"]
     assert (tmp_path / "data.db").exists()
     assert run_cli(tmp_path, ["GET k", "EXIT"]) == ["v"]
-
-
 
 
 def test_eof_without_exit(tmp_path):
