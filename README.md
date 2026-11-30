@@ -1,6 +1,8 @@
+# AI Disclosure
 Cohen Hutto
 cch0235
 CSCE4350
+
 
 AI was used in the creation of this project.
 Claude Sonnet 5.5 Medium Effort
